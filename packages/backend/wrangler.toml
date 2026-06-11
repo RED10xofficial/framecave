@@ -1,0 +1,18 @@
+name = "framecave-api"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+node_compat = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "framecave-db"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "framecave-uploads"
+
+[vars]
+API_URL = "https://api.framecave.com"
+RAZORPAY_KEY = "YOUR_RAZORPAY_KEY"
+RAZORPAY_SECRET = "YOUR_RAZORPAY_SECRET"
