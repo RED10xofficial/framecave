@@ -5,7 +5,8 @@ import {
   createColumnHelper,
 } from '@tanstack/react-table'
 import { Order, OrderStatus } from '@shared'
-import { formatCurrency, formatDateTime } from '@shared'
+import { formatCurrency, formatDateTime, formatOrderStatus, getFrameDownloadName } from '@shared'
+import { formatFrameLabel, ORDER_STATUSES } from '@shared/constants/frames'
 
 interface OrderTableProps {
   orders: Order[]
@@ -17,8 +18,32 @@ const columnHelper = createColumnHelper<Order>()
 
 export function OrderTable({ orders, onStatusChange, isAdmin = false }: OrderTableProps) {
   const columns = [
+    columnHelper.display({
+      id: 'frame_image',
+      header: 'Frame',
+      cell: (info) => {
+        const url = info.row.original.image_url
+        return url ? (
+          <div className="flex items-center gap-2">
+            <img src={url} alt="Frame" className="w-12 h-14 object-cover rounded border" />
+            <a
+              href={url}
+              download={getFrameDownloadName(info.row.original.id)}
+              className="text-xs text-blue-600 hover:underline"
+            >
+              Download
+            </a>
+          </div>
+        ) : (
+          '—'
+        )
+      },
+    }),
     columnHelper.accessor('id', { header: 'Order ID', cell: (info) => info.getValue().slice(0, 8) }),
-    columnHelper.accessor('frame_type', { header: 'Frame', cell: (info) => info.getValue() }),
+    columnHelper.accessor('frame_type', {
+      header: 'Frame',
+      cell: (info) => formatFrameLabel(info.getValue()),
+    }),
     columnHelper.accessor('amount', {
       header: 'Amount',
       cell: (info) => formatCurrency(info.getValue()),
@@ -34,17 +59,15 @@ export function OrderTable({ orders, onStatusChange, isAdmin = false }: OrderTab
               onChange={(e) => onStatusChange(info.row.original.id, e.target.value as OrderStatus)}
               className="border rounded px-2 py-1 text-sm"
             >
-              {(['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'] as OrderStatus[]).map(
-                (s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                )
-              )}
+              {ORDER_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {formatOrderStatus(s)}
+                </option>
+              ))}
             </select>
           )
         }
-        return <span className="capitalize">{status}</span>
+        return <span>{formatOrderStatus(status)}</span>
       },
     }),
     columnHelper.accessor('created_at', {

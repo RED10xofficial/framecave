@@ -7,7 +7,9 @@
     "deploy": "wrangler deploy",
     "build": "tsc",
     "lint": "eslint src --ext .ts",
-    "test": "echo \"No tests yet\""
+    "test": "echo \"No tests yet\"",
+    "db:seed-test-orders": "wrangler d1 execute framecave-db --remote --file=src/db/seed-test-customer-orders.sql",
+    "db:seed-test-orders:local": "wrangler d1 execute framecave-db --local --file=src/db/seed-test-customer-orders.sql"
   },
   "dependencies": {
     "hono": "^4.0.0",

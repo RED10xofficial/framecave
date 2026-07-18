@@ -12,3 +12,7 @@ const nextConfig = {
 }
 
 module.exports = nextConfig
+
+// Enables local dev (`next dev`) to access Cloudflare bindings via the OpenNext adapter.
+const { initOpenNextCloudflareForDev } = require('@opennextjs/cloudflare')
+initOpenNextCloudflareForDev()

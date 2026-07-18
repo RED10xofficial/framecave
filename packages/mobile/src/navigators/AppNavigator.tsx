@@ -1,41 +1,53 @@
-import { useState } from 'react'
+import { View, StyleSheet } from 'react-native'
 import { NavigationContainer } from '@react-navigation/native'
 import { createStackNavigator } from '@react-navigation/stack'
-import { LoginScreen } from '../screens/LoginScreen'
-import { UploadScreen } from '../screens/UploadScreen'
-import { OrdersScreen } from '../screens/OrdersScreen'
+import { MainTabNavigator } from './MainTabNavigator'
+import { navigationRef, navigateToSettings, type RootStackParamList } from './navigationRef'
+import { AppHeader } from '../components/AppHeader'
+import { LoginModal } from '../components/LoginModal'
+import { HelpScreen } from '../screens/HelpScreen'
+import { useAuth } from '../context/AuthContext'
+import { colors } from '../constants/theme'
+import { AppLoaderSkeleton } from '../components/skeletons/AppLoaderSkeleton'
 
-export type RootStackParamList = {
-  Login: undefined
-  Upload: undefined
-  Orders: undefined
-}
+const RootStack = createStackNavigator<RootStackParamList>()
 
-const Stack = createStackNavigator<RootStackParamList>()
-
-export function AppNavigator() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+function MainScreen() {
+  const { user, loading, openLoginModal, logout } = useAuth()
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        screenOptions={{
-          headerStyle: { backgroundColor: '#6366f1' },
-          headerTintColor: '#ffffff',
-          headerTitleStyle: { fontWeight: '600' },
-        }}
-      >
-        {!isLoggedIn ? (
-          <Stack.Screen name="Login" options={{ headerShown: false }}>
-            {() => <LoginScreen onLogin={() => setIsLoggedIn(true)} />}
-          </Stack.Screen>
-        ) : (
-          <>
-            <Stack.Screen name="Upload" component={UploadScreen} options={{ title: 'Upload' }} />
-            <Stack.Screen name="Orders" component={OrdersScreen} options={{ title: 'My Orders' }} />
-          </>
-        )}
-      </Stack.Navigator>
+    <View style={styles.root}>
+      <AppHeader
+        loading={loading}
+        isSignedIn={!!user}
+        userName={user?.fullname}
+        onSignInPress={() => openLoginModal()}
+        onProfilePress={navigateToSettings}
+        onSignOutPress={logout}
+      />
+      <MainTabNavigator />
+      <LoginModal />
+    </View>
+  )
+}
+
+export function AppNavigator() {
+  const { loading } = useAuth()
+
+  if (loading) {
+    return <AppLoaderSkeleton />
+  }
+
+  return (
+    <NavigationContainer ref={navigationRef}>
+      <RootStack.Navigator screenOptions={{ headerShown: false }}>
+        <RootStack.Screen name="Main" component={MainScreen} />
+        <RootStack.Screen name="Help" component={HelpScreen} />
+      </RootStack.Navigator>
     </NavigationContainer>
   )
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.background },
+})

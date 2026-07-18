@@ -6,7 +6,7 @@ import { updateOrderStatus } from '@shared/api/client'
 import type { OrderStatus } from '@shared'
 
 export function AdminPortal() {
-  const { user, logout } = useAuth()
+  const { user, logout } = useAuth('admin')
   const { orders, loading, refetch } = useOrders(undefined, true)
   const [error, setError] = useState<string | null>(null)
 
@@ -19,18 +19,15 @@ export function AdminPortal() {
     }
   }
 
-  if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Please log in to access the admin portal.</p>
-      </div>
-    )
-  }
+  if (!user) return null
 
   return (
     <div className="min-h-screen p-8">
       <header className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">FrameCave Admin Portal</h1>
+        <div>
+          <h1 className="text-3xl font-bold">FrameCave Admin Portal</h1>
+          <p className="text-sm text-gray-500 mt-1">Signed in as {user.fullname}</p>
+        </div>
         <button onClick={logout} className="text-sm text-gray-600 hover:text-gray-900">
           Logout
         </button>

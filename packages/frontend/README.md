@@ -14,6 +14,11 @@ React + Vite admin portal and user dashboard for FrameCave.
 - `yarn dev` — Start Vite dev server
 - `yarn build` — Production build to `dist/`
 - `yarn preview` — Preview production build
+- `yarn deploy` — Build and deploy to Cloudflare Workers (static assets + SPA routing)
+
+## Deployment
+
+The admin portal is a React SPA deployed as **Cloudflare Workers static assets**. `wrangler.jsonc` sets `not_found_handling: "single-page-application"` so deep links like `/admin/orders` serve `index.html` on refresh.
 
 ## Environment
 

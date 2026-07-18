@@ -1,34 +1,29 @@
+'use client'
+
 import Link from 'next/link'
-import { FrameType } from '@shared'
-import { formatCurrency } from '@shared'
+import type { CatalogFrame } from '@shared/types/frame'
+import { BUILDER_COPY } from '@shared/constants/builderCopy'
+import { FramePriceDisplay } from '@/components/frame-builder/FramePriceDisplay'
 
 interface FrameCardProps {
-  frameType: FrameType
-  price: number
+  frame: CatalogFrame
 }
 
-const FRAME_DESCRIPTIONS: Record<FrameType, string> = {
-  wooden: 'Classic wooden frame with natural finish',
-  metal: 'Sleek metal frame for modern spaces',
-  canvas: 'Gallery-style canvas wrap',
-  custom: 'Fully customizable frame to your specs',
-}
-
-export function FrameCard({ frameType, price }: FrameCardProps) {
+export function FrameCard({ frame }: FrameCardProps) {
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-      <div className="h-48 bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center">
-        <span className="text-4xl capitalize text-indigo-600">{frameType[0]}</span>
+    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow max-w-sm mx-auto lg:max-w-none">
+      <div className="h-48 bg-gray-100 flex items-center justify-center overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={frame.image} alt={frame.name} className="h-full w-full object-cover" />
       </div>
       <div className="p-6">
-        <h3 className="text-lg font-semibold capitalize">{frameType} Frame</h3>
-        <p className="text-sm text-gray-600 mt-1">{FRAME_DESCRIPTIONS[frameType]}</p>
-        <p className="text-xl font-bold text-indigo-600 mt-4">{formatCurrency(price)}</p>
-        <Link
-          href={`/upload?frame=${frameType}`}
-          className="mt-4 block text-center btn-primary text-sm"
-        >
-          Choose This Frame
+        <h3 className="text-lg font-semibold">{frame.name}</h3>
+        <p className="text-sm text-gray-600 mt-1">{BUILDER_COPY.tagline}</p>
+        <div className="mt-4">
+          <FramePriceDisplay frame={frame} size="md" />
+        </div>
+        <Link href="/" className="mt-4 block text-center btn-primary text-sm">
+          {BUILDER_COPY.frames.cta}
         </Link>
       </div>
     </div>

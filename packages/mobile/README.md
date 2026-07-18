@@ -1,13 +1,11 @@
-# Mobile App (Future Scope)
+# Mobile App
 
-React Native + Expo mobile app for FrameCave.
+React Native + Expo mobile app for FrameCave (Expo SDK 54, React Native 0.81).
 
-## Features (Planned)
+## Requirements
 
-- Photo upload and crop
-- Frame preview
-- Order tracking
-- Razorpay mobile payments
+- Node.js 20.19+
+- Xcode 16.1+ (for iOS builds)
 
 ## Scripts
 
@@ -15,6 +13,6 @@ React Native + Expo mobile app for FrameCave.
 - `yarn android` — Run on Android emulator
 - `yarn ios` — Run on iOS simulator
 
-## Status
+## Environment
 
-This package is scaffolded for future development. Core navigation and screens are in place.
+Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` if needed.

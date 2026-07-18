@@ -1,0 +1,12 @@
+# Local development secrets — copy to .dev.vars and fill in values
+RAZORPAY_KEY=your_razorpay_key_here
+RAZORPAY_SECRET=your_razorpay_secret_here
+API_URL=http://localhost:8787
+JWT_SECRET=framecave_2026_creative_jiz_amd_4031
+
+# Google OAuth — Web client ID (required for customer portal Google sign-in)
+# Create at https://console.cloud.google.com/apis/credentials
+GOOGLE_CLIENT_ID=your_google_web_client_id.apps.googleusercontent.com
+# Optional — mobile app client IDs (iOS / Android) so mobile tokens verify correctly
+# GOOGLE_IOS_CLIENT_ID=
+# GOOGLE_ANDROID_CLIENT_ID=

@@ -2,8 +2,246 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+}
+
 @layer components {
   .btn-primary {
-    @apply inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors;
+    @apply inline-flex items-center justify-center px-6 py-3.5 bg-gray-900 text-white rounded-2xl font-semibold hover:bg-gray-800 transition-colors;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3.5 bg-white text-gray-900 rounded-2xl font-semibold border border-gray-200 hover:bg-gray-50 transition-colors;
+  }
+
+  .glass-dock {
+    @apply rounded-full relative isolate;
+    background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.05) 38%,
+      rgba(20, 20, 22, 0.88) 100%
+    );
+    background-color: rgba(20, 20, 22, 0.72);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    box-shadow:
+      0 10px 40px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    transform-origin: center bottom;
+  }
+
+  .glass-dock::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 80% 50% at 50% 0%,
+      rgba(255, 255, 255, 0.12) 0%,
+      transparent 70%
+    );
+  }
+
+  .glass-dock::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: rgba(20, 20, 22, 0.28);
+  }
+
+  .glass-dock.dock-tap {
+    animation: dock-tap 220ms ease-out;
+  }
+
+  .glass-dock-highlight {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    z-index: 0;
+  }
+
+  .sheet-backdrop {
+    @apply fixed inset-0;
+    background: rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(8px) saturate(120%);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+  }
+
+  .sheet-panel {
+    @apply fixed inset-x-0 bottom-0 z-10 sm:inset-x-auto sm:left-1/2 sm:bottom-auto sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:mx-4;
+  }
+
+  .interactive-frame {
+    box-sizing: border-box;
+  }
+}
+
+@layer utilities {
+  /* ── Skeleton shimmer ── */
+  .sk {
+    position: relative;
+    overflow: hidden;
+    background: #e9ecef;
+    border-radius: 12px;
+  }
+
+  .sk::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 40%,
+      rgba(255, 255, 255, 0.8) 50%,
+      rgba(255, 255, 255, 0.55) 60%,
+      transparent 100%
+    );
+    background-size: 300% 100%;
+    animation: sk-shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes sk-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Card wrapper that groups skeleton blocks — soft white glass over gray-50 page */
+  .sk-card {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid #f3f4f6;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.05);
+  }
+  .animate-backdrop-in {
+    animation: backdropIn 0.32s ease-out forwards;
+  }
+
+  @keyframes backdropIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.32s ease-out;
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes dock-tap {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(0.96);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* macOS dock-style scale — grows from / shrinks into bottom-right FAB */
+  @keyframes macDockOpen {
+    0% {
+      opacity: 0;
+      transform: scale(0.12, 0.06);
+      filter: blur(8px);
+    }
+    55% {
+      opacity: 1;
+      filter: blur(0);
+    }
+    78% {
+      transform: scale(1.02, 0.98);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1, 1);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes macDockClose {
+    0% {
+      opacity: 1;
+      transform: scale(1, 1);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.1, 0.05);
+      filter: blur(10px);
+    }
+  }
+
+  @keyframes macBackdropOpen {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes macBackdropClose {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  .animate-mac-dock-open {
+    animation: macDockOpen 0.52s cubic-bezier(0.22, 0.95, 0.26, 1) forwards;
+  }
+
+  .animate-mac-dock-close {
+    animation: macDockClose 0.38s cubic-bezier(0.4, 0, 0.68, 0.06) forwards;
+  }
+
+  .animate-mac-backdrop-open {
+    animation: macBackdropOpen 0.42s ease-out forwards;
+  }
+
+  .animate-mac-backdrop-close {
+    animation: macBackdropClose 0.34s ease-in forwards;
+  }
+
+  @keyframes instructionFabPulse {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-4px) scale(1.06);
+    }
+  }
+
+  .animate-instruction-fab {
+    animation: instructionFabPulse 2.2s ease-in-out infinite;
   }
 }

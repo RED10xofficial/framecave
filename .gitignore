@@ -37,6 +37,8 @@ coverage/
 # Cloudflare
 .wrangler/
 .dev.vars
+.open-next/
+cloudflare-env.d.ts
 
 # Expo
 .expo/

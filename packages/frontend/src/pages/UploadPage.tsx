@@ -1,7 +1,8 @@
-import { useState, ChangeEvent } from 'react'
-import { FrameType } from '@shared'
-import { FRAME_TYPES, FRAME_PRICING } from '@shared/constants/frames'
-import { uploadPhoto, createOrder } from '@shared/api/client'
+import { useState, ChangeEvent, useEffect } from 'react'
+import { BUILDER_COPY } from '@shared/constants/builderCopy'
+import { formatDeliveryAddress } from '@shared/utils/address'
+import type { DeliveryAddress } from '@shared/types/delivery-address'
+import { uploadPhoto, createOrder, getDeliveryAddresses, getFrames } from '@shared/api/client'
 import { FramePreview } from '../components/FramePreview'
 import { ImageCropper } from '../components/ImageCropper'
 import { RazorpayCheckout } from '../components/RazorpayCheckout'
@@ -10,11 +11,35 @@ import { useAuth } from '../hooks/useAuth'
 export function UploadPage() {
   const { user } = useAuth()
   const [imageUrl, setImageUrl] = useState<string | null>(null)
-  const [frameType, setFrameType] = useState<FrameType>('wooden')
   const [cropData, setCropData] = useState<{ x: number; y: number; width: number; height: number } | null>(null)
+  const [addresses, setAddresses] = useState<DeliveryAddress[]>([])
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
+  const [selectedFrameId, setSelectedFrameId] = useState<string | null>(null)
   const [orderId, setOrderId] = useState<string | null>(null)
+  const [orderAmount, setOrderAmount] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    void getFrames()
+      .then((list) => setSelectedFrameId(list[0]?.id ?? null))
+      .catch(() => setError('Failed to load frames'))
+  }, [])
+
+  useEffect(() => {
+    if (!user) {
+      setAddresses([])
+      setSelectedAddressId(null)
+      return
+    }
+    void getDeliveryAddresses(user.id)
+      .then((list) => {
+        setAddresses(list)
+        const defaultAddr = list.find((a) => a.is_default) ?? list[0]
+        if (defaultAddr) setSelectedAddressId(defaultAddr.id)
+      })
+      .catch(() => setError(BUILDER_COPY.errors.addressesLoadFailed))
+  }, [user])
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -34,20 +59,20 @@ export function UploadPage() {
   }
 
   const handleCreateOrder = async () => {
-    if (!user || !imageUrl || !cropData) return
+    if (!user || !imageUrl || !cropData || !selectedAddressId || !selectedFrameId) return
 
     setLoading(true)
     setError(null)
 
     try {
       const order = await createOrder({
-        userId: user.id,
         imageUrl,
-        frameType,
+        frameId: selectedFrameId,
         cropData,
-        amount: FRAME_PRICING[frameType],
+        deliveryAddressId: selectedAddressId,
       })
       setOrderId(order.id)
+      setOrderAmount(order.amount)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create order')
     } finally {
@@ -85,36 +110,47 @@ export function UploadPage() {
             </div>
           )}
 
-          <div className="card">
-            <label className="block">
-              <span className="text-sm font-medium">Frame Type</span>
-              <select
-                value={frameType}
-                onChange={(e) => setFrameType(e.target.value as FrameType)}
-                className="mt-2 block w-full border rounded-lg px-3 py-2"
-              >
-                {FRAME_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type} — ₹{FRAME_PRICING[type]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          {user && cropData && (
+            <div className="card space-y-3">
+              <h2 className="font-semibold">{BUILDER_COPY.address.title}</h2>
+              {addresses.length === 0 ? (
+                <p className="text-sm text-gray-500">{BUILDER_COPY.address.empty}</p>
+              ) : (
+                addresses.map((addr) => (
+                  <label
+                    key={addr.id}
+                    className={`block rounded-lg border p-3 cursor-pointer ${
+                      selectedAddressId === addr.id ? 'border-gray-900 bg-gray-50' : 'border-gray-200'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="address"
+                      className="sr-only"
+                      checked={selectedAddressId === addr.id}
+                      onChange={() => setSelectedAddressId(addr.id)}
+                    />
+                    <p className="font-medium text-sm">{addr.recipient_name}</p>
+                    <p className="text-xs text-gray-500 mt-1">{formatDeliveryAddress(addr)}</p>
+                  </label>
+                ))
+              )}
+            </div>
+          )}
 
           {cropData && !orderId && (
             <button
               onClick={handleCreateOrder}
-              disabled={loading || !user}
+              disabled={loading || !user || !selectedAddressId}
               className="btn-primary w-full disabled:opacity-50"
             >
-              {loading ? 'Creating order...' : 'Create Order'}
+              {loading ? BUILDER_COPY.buttons.submitting : BUILDER_COPY.buttons.completeOrder}
             </button>
           )}
 
-          {orderId && (
+          {orderId && orderAmount != null && (
             <RazorpayCheckout
-              amount={FRAME_PRICING[frameType]}
+              amount={orderAmount}
               orderId={orderId}
               onSuccess={() => alert('Payment successful!')}
               onFailure={setError}
@@ -122,7 +158,7 @@ export function UploadPage() {
           )}
         </div>
 
-        <FramePreview frameType={frameType} imageUrl={imageUrl || undefined} cropData={cropData || undefined} />
+        <FramePreview imageUrl={imageUrl || undefined} cropData={cropData || undefined} />
       </div>
     </div>
   )

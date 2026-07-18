@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getApiBase } from '@shared/api/config'
 
 /** Razorpay webhook handler for payment events */
 export async function POST(request: NextRequest) {
@@ -10,8 +11,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing signature' }, { status: 400 })
     }
 
-    // Forward to backend API for processing
-    const apiUrl = process.env.API_URL || 'https://api.framecave.com'
+    // Forward to the backend API for processing — same backend the rest of
+    // the app talks to (NEXT_PUBLIC_API_URL), so there's a single source of truth.
+    const apiUrl = getApiBase()
     const response = await fetch(`${apiUrl}/payment/webhook`, {
       method: 'POST',
       headers: {

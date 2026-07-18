@@ -1,18 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
-  background-color: #f9fafb;
-  color: #111827;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.btn-primary {
-  @apply inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors;
+/* Admin user dropdown hover — uses Ant token via inline where possible */
+.admin-user-trigger:hover {
+  background: rgba(99, 102, 241, 0.06);
 }
 
-.card {
-  @apply bg-white rounded-lg shadow-md p-6;
+.dark .admin-user-trigger:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.admin-user-info {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .admin-user-info {
+    display: block;
+  }
+}
+
+/* Auth pages */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
 }
