@@ -43,3 +43,10 @@ yarn dev
 ## Environment
 
 Copy `.env.example` to `.env` and fill in your credentials.
+
+
+## Accounts
+Cloudflare - official
+google auth - personal
+pingram - personal
+
